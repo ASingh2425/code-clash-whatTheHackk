@@ -64,6 +64,7 @@ test('AI answers: invented buttons, OTP requests and false certainty are blocked
   assert.equal(checkAnswer(ask, { say: 'अपना पिन डालिए।', targetId: ask.nodes[0].id, basis: 'screen' }), null);
   const acc = cleanInput({ mode: 'accident', pressed: 'Zorb', texts: ['Live'], messagesSent: 0, nodes: base() });
   assert.equal(checkAnswer(acc, { say: 'बंद करने के लिए इसे दबाइए।', exitId: 'n999', basis: 'screen' }), null);
+  assert.equal(checkAnswer(acc, { say: 'इसे वापस लेने के लिए n3 दबाइए।', exitId: acc.nodes[0].id, basis: 'screen' }), null);
   const upd = cleanInput({ mode: 'update', added: [b('Zorb', 'star', 'footer', 0.5)] });
   assert.equal(checkAnswer(upd, { items: [{ id: upd.added[0].id, say: 'यह पक्का फ़ोटो भेजता है।', basis: 'screen' }] }).items[0].basis, 'guess');
   assert.equal(cleanInput({ mode: 'constructor' }), null);
