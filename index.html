@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Naya Kya Hai: app updates, explained to your grandparents</title>
+<meta name="description" content="When an app changes, it tells your grandparents what moved, in Hindi.">
+<meta name="theme-color" content="#1c2b4a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-step="1">
+<header class="top">
+  <h1><span lang="hi">नया क्या है?</span></h1>
+  <div class="lang" role="group" aria-label="Helper language">
+    <button data-lang="hi" lang="hi">हिंदी</button><button data-lang="en">English</button>
+  </div>
+</header>
+<main>
+  <section class="stage" aria-label="Practice phone">
+    <div class="phone" id="phone"></div>
+  </section>
+  <section class="lab" id="lab" aria-label="Demo controls"></section>
+</main>
+<div id="live" class="sr" aria-live="polite"></div>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

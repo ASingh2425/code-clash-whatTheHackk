@@ -1,0 +1,13 @@
+{
+  "name": "naya-kya-hai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Explains app updates to grandparents, in Hindi, based on how they use the app.",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "bench": "node test/bench.js"
+  },
+  "engines": { "node": ">=20" }
+}
