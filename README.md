@@ -36,7 +36,7 @@ new screen ─┘                                 │
 - If the AI and the rules disagree on the way out, the rule wins.
 
 ## Built for slow phones
-- No framework and no web fonts. The page, styles and scripts are about 17 KB compressed.
+- No framework and no web fonts. The page, styles and scripts are about 19 KB compressed.
 - After the first visit it opens offline. Without internet or AI, it uses built-in Hindi sentences.
 - Large text and buttons, voice output, and voice input where the browser supports it.
 
@@ -73,4 +73,4 @@ npm test
 To deploy, import the repository in Vercel and add `GEMINI_API_KEY` under Environment Variables.
 
 ## Tech
-Plain HTML, CSS and JavaScript, one Vercel function, the Gemini API, and the browser's Web Speech API. Built with help from an AI coding assistant (Claude).
+Plain HTML, CSS and JavaScript, one Vercel function, the Gemini API, and the browser's Web Speech API. Built with help from AI coding assistants.
