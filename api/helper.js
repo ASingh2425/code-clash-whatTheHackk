@@ -2,7 +2,7 @@
 // checks every answer before it is allowed back to the user.
 import { noteFor } from '../src/notes.js';
 
-const MODELS = [process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'].filter(Boolean);
+const MODELS = [...new Set([process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'].filter(Boolean))];
 const TIMEOUT_MS = 6000;
 const MAX_BODY = 12000;
 
@@ -69,7 +69,7 @@ export function cleanInput(body) {
 
 // The model proposes, this decides. Anything that fails is dropped and the
 // phone falls back to its own offline sentence.
-const UNSAFE = /\b(otp|pin|password|cvv|upi)\b|ओटीपी|पासवर्ड|पिन नंबर/i;
+const UNSAFE = /\b(otp|pin|password|cvv|upi)\b|ओटीपी|पासवर्ड|(?:^|\s)पिन(?=\s|[।.,?!]|$)/i;
 const goodText = (s) => typeof s === 'string' && s.trim().length > 3 && s.length <= 320 && !UNSAFE.test(s);
 
 export function checkAnswer(d, out) {

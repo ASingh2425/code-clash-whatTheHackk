@@ -61,7 +61,26 @@ test('AI answers: invented buttons, OTP requests and false certainty are blocked
   const ask = cleanInput({ mode: 'ask', question: 'photo', nodes: base() });
   assert.equal(checkAnswer(ask, { say: 'यह बटन दबाइए।', targetId: 'n999', basis: 'screen' }), null);
   assert.equal(checkAnswer(ask, { say: 'अपना OTP बताइए।', targetId: ask.nodes[0].id, basis: 'screen' }), null);
+  assert.equal(checkAnswer(ask, { say: 'अपना पिन डालिए।', targetId: ask.nodes[0].id, basis: 'screen' }), null);
+  const acc = cleanInput({ mode: 'accident', pressed: 'Zorb', texts: ['Live'], messagesSent: 0, nodes: base() });
+  assert.equal(checkAnswer(acc, { say: 'बंद करने के लिए इसे दबाइए।', exitId: 'n999', basis: 'screen' }), null);
   const upd = cleanInput({ mode: 'update', added: [b('Zorb', 'star', 'footer', 0.5)] });
   assert.equal(checkAnswer(upd, { items: [{ id: upd.added[0].id, say: 'यह पक्का फ़ोटो भेजता है।', basis: 'screen' }] }).items[0].basis, 'guess');
   assert.equal(cleanInput({ mode: 'constructor' }), null);
+});
+
+test('removed and newly added buttons are classified correctly', () => {
+  const afterGone = base().filter((n) => n.label !== 'Photo');
+  assert.deepEqual(kinds(diffScreens(base(), afterGone)), ['gone']);
+  const afterNew = [...base(), b('Zorb', 'star', 'footer', 0.5)];
+  assert.deepEqual(kinds(diffScreens(base(), afterNew)), ['new']);
+});
+
+test('whatHappened counts newly sent messages', () => {
+  const before = base();
+  const after = [...before, { id: '', role: 'own-message', label: '' }, { id: 's', role: 'status', label: 'Message sent to 3 people' }, b('Unsend', 'x', 'header', 0.85)];
+  const h = whatHappened(before, after);
+  assert.equal(h.messagesSent, 1);
+  assert.deepEqual(h.texts, ['Message sent to 3 people']);
+  assert.equal(findExit(h.buttons).label, 'Unsend');
 });

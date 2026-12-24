@@ -158,7 +158,12 @@ async function release() {
     const said = c.kind === 'new' && ai?.items?.find((i) => i.id === c.to.id);
     if (said) {
       words = { say: (said.sameAs ? '' : trapLine(c, state.lang)) + said.say, basis: said.basis };
-      if (said.sameAs) replaced.add(habitKey(gone.find((g) => g.id === said.sameAs)));
+      const oldBtn = said.sameAs && gone.find((g) => g.id === said.sameAs);
+      if (oldBtn) {
+        replaced.add(habitKey(oldBtn));
+        state.strangers.delete(habitKey(c.to));
+        state.habits = carryHabits(state.habits, [{ a: oldBtn, b: c.to }]);
+      }
     }
     return { ...words, note, target: c.to || after.find((n) => /^more$/i.test(n.label)), change: c };
   }).filter((k) => !(k.change.kind === 'gone' && replaced.has(habitKey(k.change.from))));
@@ -202,6 +207,7 @@ function lookInMenu() {
   if (!best) return;
   state.missing = state.missing.filter((n) => n !== best.a);
   state.strangers.delete(habitKey(best.b));
+  state.habits = carryHabits(state.habits, [best]);
   const line = sayChange({ kind: 'moved', from: best.a, to: best.b, renamed: best.a.label !== best.b.label }, state.lang);
   show({ ...line, say: `${t().found} ${line.say}`, target: best.b });
 }
@@ -282,9 +288,9 @@ function renderLab(msg = '', good = false) {
     const top = Object.entries(state.habits).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${esc(k.split('|')[0])} (${n})`).join(', ');
     lab.innerHTML = `<h2>He learned this app. Then it updated.</h2>
       <p>Dadaji knows where everything is in this chat app. Tap a few buttons on the phone, like he does. Then change the app and see if he can still use it.</p>
-      <p class="muted">Buttons he uses most: ${top}</p>
+      <p class="muted">Buttons he uses most (sample data + your taps): ${top}</p>
       <button class="go" data-lab="edit">Now update the app</button>
-      <p class="muted foot">The chat app and its first month of use are samples. The helper is real: it compares the two screens live and is not told what you change. <span id="ai">${state.ai}</span></p>`;
+      <p class="muted foot">This practice chat app is our own stand-in (not WhatsApp), and its first month of use is sample data. The helper is real: it compares the two screens live and is not told what you change. <span id="ai">${state.ai}</span></p>`;
   } else if (state.step === 2) {
     const d = state.draft;
     lab.innerHTML = `<h2>You are the app company. Change anything.</h2>
@@ -297,7 +303,7 @@ function renderLab(msg = '', good = false) {
         <label>New button’s name<input name="label" maxlength="24" required placeholder="e.g. Go live"></label>
         <label>Icon<select name="icon">${ICONS.filter((i) => !['dots', 'back'].includes(i)).reverse().map((i) => `<option>${i}</option>`).join('')}</select></label>
         <label>What it secretly does<select name="does">${Object.entries(DOES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
-        <label>Place<select name="zone"><option value="footer">Bottom bar</option><option value="header">Top bar</option></select></label>
+        <label>Place<select name="zone"><option value="footer">Bottom bar</option><option value="header">Top bar</option><option value="menu">Inside ⋮ menu</option></select></label>
         <button class="plain">Add button</button>
       </form>
       ${msg ? `<p class="${good ? 'ready' : 'warn'}" role="status">${msg}</p>` : ''}
@@ -340,6 +346,10 @@ $('#lab').addEventListener('click', (e) => {
     draw(); renderLab(); scrollTo(0, 0);
   }
 });
+$('#lab').addEventListener('input', (e) => {
+  const { name } = e.target.dataset;
+  if (name) { const [z, n] = name.split(':'); state.draft[z][n].label = e.target.value.trim(); }
+});
 $('#lab').addEventListener('change', (e) => {
   const { name, place } = e.target.dataset;
   if (name) { const [z, n] = name.split(':'); state.draft[z][n].label = e.target.value.trim(); }
@@ -354,10 +364,13 @@ $('#lab').addEventListener('change', (e) => {
 $('#lab').addEventListener('submit', (e) => {
   e.preventDefault();
   const f = Object.fromEntries(new FormData(e.target));
-  if (state.draft[f.zone].length >= 5) return renderLab('That bar is full. Move something out first.');
+  if (ZONES.includes(f.zone) && state.draft[f.zone].length >= 5) return renderLab('That bar is full. Move something out first.');
   const item = { label: f.label.trim(), icon: f.icon, does: f.does, fresh: true };
   if (!item.label) return renderLab('Give the new button a name.');
-  f.zone === 'header' ? state.draft.header.unshift(item) : state.draft.footer.splice(-1, 0, item);
+  const all = [...state.draft.header, ...state.draft.footer, ...state.draft.menu].map((i) => i.label.trim().toLowerCase());
+  if (all.includes(item.label.toLowerCase())) return renderLab('Two buttons have the same name. Use another name.');
+  if (f.zone === 'menu') state.draft.menu.push(item);
+  else f.zone === 'header' ? state.draft.header.unshift(item) : state.draft.footer.splice(-1, 0, item);
   renderLab();
 });
 $('.lang').addEventListener('click', (e) => {
