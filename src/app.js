@@ -2,7 +2,7 @@ import { diffScreens, rankForPerson, carryHabits, habitKey, matchNodes, whatHapp
 import { sayChange, sayAccident, answerLocally, findExit, trapLine, UI } from './words.js';
 import { noteFor } from './notes.js';
 import { icon, ICONS } from './icons.js';
-import { speak, hush, listen, canListen } from './voice.js';
+import { speak, hush, listen, canListen, unlockVoice } from './voice.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -253,6 +253,7 @@ async function answer(question) {
 }
 
 $('#phone').addEventListener('click', async (e) => {
+  unlockVoice();
   const node = e.target.closest('[data-node]');
   if (node) return tap(node);
   if (e.target.closest('[data-chip]')) return answer(e.target.textContent);
@@ -263,10 +264,14 @@ $('#phone').addEventListener('click', async (e) => {
   if (act === 'mic') {
     $('#hear').textContent = t().listening;
     try { const said = await listen(state.lang); if (state.asking) answer(said); }
-    catch { if (state.asking && $('#hear')) $('#hear').textContent = t().noHear; }
+    catch (err) {
+      if (!state.asking || !$('#hear')) return;
+      const c = err?.code;
+      $('#hear').textContent = c === 'not-allowed' || c === 'service-not-allowed' ? t().micBlocked : c === 'network' ? t().micNet : t().noHear;
+    }
   }
 });
-$('#phone').addEventListener('submit', (e) => { e.preventDefault(); answer(e.target.q.value); });
+$('#phone').addEventListener('submit', (e) => { e.preventDefault(); unlockVoice(); answer(e.target.q.value); });
 
 // ---------- Demo controls (for the judge, in English)
 const PLACES = { header: 'Top bar', footer: 'Bottom bar', menu: 'Inside ⋮ menu', gone: 'Removed' };
@@ -319,6 +324,7 @@ function renderLab(msg = '', good = false) {
 
 const ZONES = ['header', 'footer'];
 $('#lab').addEventListener('click', (e) => {
+  unlockVoice();
   const preset = e.target.closest('[data-preset]')?.dataset.preset;
   if (preset) {
     const d = structuredClone(state.layout);

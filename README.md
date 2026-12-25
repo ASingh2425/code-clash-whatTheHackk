@@ -8,7 +8,7 @@
 
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-1c2b4a?style=flat-square)](package.json)
 [![Dependencies](https://img.shields.io/badge/Dependencies-0-17693f?style=flat-square)](package.json)
-[![Bundle Size](https://img.shields.io/badge/Frontend-18.89_KB_gzip-2f4f8f?style=flat-square)](styles.css)
+[![Bundle Size](https://img.shields.io/badge/Frontend-19.6_KB_gzip-2f4f8f?style=flat-square)](styles.css)
 [![Tests](https://img.shields.io/badge/Tests-13%2F13_passing-17693f?style=flat-square)](test/diff.test.js)
 [![AI](https://img.shields.io/badge/AI-Gemini_Flash--Lite-ffb300?style=flat-square)](api/helper.js)
 [![PWA](https://img.shields.io/badge/Offline-PWA_%2B_Hindi_Fallback-5b6780?style=flat-square)](sw.js)
@@ -132,7 +132,7 @@ flowchart TD
 > **Privacy by architecture:** `snapshot()` reads only button labels, icons, positions, status banners, and outgoing message count. Private chat messages are never read, stored, or logged.
 
 - **Weighted accessibility matching (`src/diff.js`):** Pairs buttons across versions with no stable IDs using `0.50` label Dice letter-pair similarity + `0.25` icon + `0.20` same-region closeness + `0.05` role (`>= 0.5` threshold).
-- **18.89 KB gzipped frontend:** Plain HTML, CSS, and ES modules with zero frameworks, zero web fonts, `>= 44px` tap targets, `prefers-reduced-motion` support, inline SVGs (`src/icons.js`), `sw.js` offline PWA caching, and full offline/no-key Hindi sentences (`src/words.js`).
+- **19.6 KB gzipped frontend:** Plain HTML, CSS, and ES modules with zero frameworks, zero web fonts, `>= 44px` tap targets, `prefers-reduced-motion` support, inline SVGs (`src/icons.js`), `sw.js` offline PWA caching, and full offline/no-key Hindi sentences (`src/words.js`).
 - **Strict server guardrails (`api/helper.js`):** `12 KB` payload cap, per-field truncation, ~30 req/min IP rate limit, `6s` timeout with fallback from `gemini-3.5-flash-lite` to `gemini-3.1-flash-lite` (`GEMINI_MODEL` override supported).
 
 ---
