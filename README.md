@@ -13,7 +13,7 @@
 [![AI](https://img.shields.io/badge/AI-Gemini_Flash--Lite-ffb300?style=flat-square)](api/helper.js)
 [![PWA](https://img.shields.io/badge/Offline-PWA_%2B_Hindi_Fallback-5b6780?style=flat-square)](sw.js)
 
-**Live demo:** _add your Vercel link_ · **Demo video:** _add your video link_ · **GitHub:** [ASingh2425/code-clash-whatTheHackk](https://github.com/ASingh2425/code-clash-whatTheHackk)
+**Live demo:** [code-clash-what-the-hackk.vercel.app](https://code-clash-what-the-hackk.vercel.app/) · **Demo video:** [Google Drive](https://drive.google.com/file/d/1bg-SQ8VGxJO4V4AJTY8HWdpHZqHCXdUS/view?usp=sharing) · **GitHub:** [ASingh2425/code-clash-whatTheHackk](https://github.com/ASingh2425/code-clash-whatTheHackk)
 
 </div>
 
