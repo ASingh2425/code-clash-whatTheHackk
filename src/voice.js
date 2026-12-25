@@ -4,7 +4,6 @@ const TAG = { hi: 'hi-IN', en: 'en-IN' };
 let voices = [];
 let speakTimer = 0;
 let currentUtterance = null;
-let unlocked = false;
 
 function loadVoices() {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
@@ -16,22 +15,12 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   speechSynthesis.addEventListener?.('voiceschanged', loadVoices);
 }
 
-// Chrome/Android blocks speechSynthesis after async fetches unless unlocked inside a user tap.
+// Wake audio engine inside a user gesture without queuing a dummy utterance that can wedge Android TTS.
 export function unlockVoice() {
-  if (unlocked || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-  unlocked = true;
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   try {
-    if (speechSynthesis.speaking || speechSynthesis.pending) return;
-    const u = new SpeechSynthesisUtterance(' ');
-    u.volume = 0;
-    speechSynthesis.speak(u);
+    if (speechSynthesis.paused) speechSynthesis.resume();
   } catch {}
-}
-
-export function hasVoice(lang) {
-  const list = voices.length ? voices : loadVoices();
-  if (!list.length) return true; // voices may still be loading asynchronously
-  return list.some((v) => v.lang.toLowerCase().startsWith(lang));
 }
 
 export function speak(text, lang, onFail) {
@@ -42,17 +31,18 @@ export function speak(text, lang, onFail) {
   clearTimeout(speakTimer);
   const want = TAG[lang] || 'hi-IN';
   const list = voices.length ? voices : loadVoices();
-  if (list.length && !list.some((v) => v.lang.toLowerCase().startsWith(lang))) {
-    onFail?.('no-voice');
-    return;
-  }
   const u = new SpeechSynthesisUtterance(text);
   u.lang = want;
   u.rate = 0.88;
+  // Let the OS/Android TTS engine pick its hi-IN / en-IN voice automatically if getVoices() omits it.
   u.voice = list.find((v) => v.lang.replace('_', '-').toLowerCase() === want.toLowerCase())
     || list.find((v) => v.lang.toLowerCase().startsWith(lang))
     || null;
-  u.onerror = () => onFail?.('tts-error');
+  u.onerror = (e) => {
+    const code = e?.error;
+    if (code === 'interrupted' || code === 'canceled') return;
+    onFail?.(code || 'tts-error');
+  };
   currentUtterance = u; // prevent Chromium GC from cutting speech short
   const run = () => {
     try {

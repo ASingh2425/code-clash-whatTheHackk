@@ -1,6 +1,6 @@
 // Keeps a copy of the app on the phone, so it opens with no internet.
 // Tries the network first, so a new version is picked up straight away.
-const CACHE = 'nkh-3';
+const CACHE = 'nkh-4';
 const FILES = ['./', 'styles.css', 'icon.svg', 'manifest.webmanifest', ...['app', 'diff', 'words', 'notes', 'icons', 'voice'].map((f) => `src/${f}.js`)];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
