@@ -7,8 +7,9 @@ let currentUtterance = null;
 let unlocked = false;
 
 function loadVoices() {
-  if (!('speechSynthesis' in window)) return;
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
   voices = speechSynthesis.getVoices() || [];
+  return voices;
 }
 if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   loadVoices();
@@ -20,29 +21,44 @@ export function unlockVoice() {
   if (unlocked || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   unlocked = true;
   try {
-    const u = new SpeechSynthesisUtterance('');
+    if (speechSynthesis.speaking || speechSynthesis.pending) return;
+    const u = new SpeechSynthesisUtterance(' ');
     u.volume = 0;
     speechSynthesis.speak(u);
   } catch {}
 }
 
-export function speak(text, lang) {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text) return;
+export function hasVoice(lang) {
+  const list = voices.length ? voices : loadVoices();
+  if (!list.length) return true; // voices may still be loading asynchronously
+  return list.some((v) => v.lang.toLowerCase().startsWith(lang));
+}
+
+export function speak(text, lang, onFail) {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text) {
+    onFail?.('unsupported');
+    return;
+  }
   clearTimeout(speakTimer);
   const want = TAG[lang] || 'hi-IN';
-  const list = voices.length ? voices : speechSynthesis.getVoices();
+  const list = voices.length ? voices : loadVoices();
+  if (list.length && !list.some((v) => v.lang.toLowerCase().startsWith(lang))) {
+    onFail?.('no-voice');
+    return;
+  }
   const u = new SpeechSynthesisUtterance(text);
   u.lang = want;
   u.rate = 0.88;
   u.voice = list.find((v) => v.lang.replace('_', '-').toLowerCase() === want.toLowerCase())
     || list.find((v) => v.lang.toLowerCase().startsWith(lang))
     || null;
+  u.onerror = () => onFail?.('tts-error');
   currentUtterance = u; // prevent Chromium GC from cutting speech short
   const run = () => {
     try {
       if (speechSynthesis.paused) speechSynthesis.resume();
       speechSynthesis.speak(u);
-    } catch {}
+    } catch { onFail?.('tts-error'); }
   };
   if (speechSynthesis.speaking || speechSynthesis.pending) {
     speechSynthesis.cancel();

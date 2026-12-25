@@ -103,10 +103,15 @@ function helperHtml() {
     ${c.basis === 'unsure' ? `<a class="big" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t().share + c.say)}">${t().family}</a>` : ''}</div>`}</div>`;
 }
 
+function showVoiceNote() {
+  const b = $('#phone .basis');
+  if (b) b.textContent = t().noSpeak;
+}
+
 function show(card) {
   state.card = card; state.asking = false; state.lit = card?.target || null;
   draw();
-  if (card && !card.busy) { speak(card.say, state.lang); $('#live').textContent = card.say; }
+  if (card && !card.busy) { speak(card.say, state.lang, showVoiceNote); $('#live').textContent = card.say; }
 }
 function nextCard() {
   hush();
@@ -253,13 +258,12 @@ async function answer(question) {
 }
 
 $('#phone').addEventListener('click', async (e) => {
-  unlockVoice();
   const node = e.target.closest('[data-node]');
-  if (node) return tap(node);
-  if (e.target.closest('[data-chip]')) return answer(e.target.textContent);
+  if (node) { unlockVoice(); return tap(node); }
+  if (e.target.closest('[data-chip]')) { unlockVoice(); return answer(e.target.textContent); }
   const act = e.target.closest('[data-do]')?.dataset.do;
   if (act === 'ok') return nextCard();
-  if (act === 'again') return speak(state.card.say, state.lang);
+  if (act === 'again') return speak(state.card.say, state.lang, showVoiceNote);
   if (act === 'ask') { state.asking = true; state.lit = null; return draw(); }
   if (act === 'mic') {
     $('#hear').textContent = t().listening;
